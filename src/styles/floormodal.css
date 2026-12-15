@@ -1,0 +1,668 @@
+/* ── Full-screen container (layoutId hero) ──────────── */
+.fm-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Building image backdrop — fades out as content fades in */
+.fm-entry-bg {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Content layer sits above the fading image */
+.fm-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: #fff;
+}
+
+/* ── Header ─────────────────────────────────────────── */
+.fm-header {
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #f1f5f9;
+  flex-shrink: 0;
+  gap: 0.75rem;
+}
+
+.fm-header-left  { flex: 0 0 auto; min-width: 72px; }
+.fm-header-center { flex: 1; text-align: center; }
+.fm-header-right { flex: 0 0 auto; min-width: 72px; display: flex; justify-content: flex-end; }
+
+.fm-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.fm-subtitle {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 500;
+  margin-top: 0.1rem;
+}
+
+.fm-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.75rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.fm-back-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+.fm-back-btn:hover {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+  color: #4f46e5;
+}
+
+.fm-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.fm-close-btn svg { width: 14px; height: 14px; }
+
+.fm-close-btn:hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #ef4444;
+}
+
+/* ── Body ───────────────────────────────────────────── */
+.fm-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1.25rem;
+  min-height: 0;
+  /* center the active screen vertically */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* When content overflows (many floors/rooms) revert to top-align so it's scrollable */
+.fm-body > * {
+  flex-shrink: 0;
+}
+
+/* ── Loading / empty ────────────────────────────────── */
+.fm-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #64748b;
+  font-size: 0.875rem;
+  padding: 2.5rem 0;
+  justify-content: center;
+}
+
+.fm-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid #e2e8f0;
+  border-top-color: #4f46e5;
+  border-radius: 50%;
+  animation: fm-spin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes fm-spin { to { transform: rotate(360deg); } }
+
+.fm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.fm-empty svg { width: 44px; height: 44px; color: #cbd5e1; }
+.fm-empty p   { font-size: 0.95rem; font-weight: 600; color: #64748b; margin: 0; }
+.fm-empty span { font-size: 0.78rem; }
+
+
+/* ══════════════════════════════════════════
+   BUILDING / FLOOR STACK VIEW
+══════════════════════════════════════════ */
+
+.fm-building {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ── Roof ───────────────────────────────── */
+.fm-roof-wrap {
+  margin: 0;
+  height: 76px;
+  flex-shrink: 0;
+}
+
+.fm-roof-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ── Floors stack — looks like a real building section ── */
+.fm-floors-stack {
+  border: 2px solid #334155;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+.fm-floor-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.25rem;
+  height: 66px;
+  border: none;
+  /* thick bottom line = concrete floor slab */
+  border-bottom: 2px solid #334155;
+  background: #f8faff;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.fm-floor-row:last-child { border-bottom: none; }
+
+/* Top highlight on hover = light coming in from outside */
+.fm-floor-row::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  background: #818cf8;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.fm-floor-row:hover::before { opacity: 1; }
+
+.fm-floor-row:hover { background: #eef2ff; }
+
+.fm-floor-row:hover .fm-floor-badge {
+  background: #4f46e5;
+  color: #fff;
+  border-color: #4f46e5;
+}
+
+.fm-floor-row:hover .fm-mini-win { background: #bfdbfe; border-color: #93c5fd; }
+.fm-floor-row:hover .fm-chevron  { color: #4f46e5; transform: translateX(3px); }
+
+/* Ground floor */
+.fm-floor-ground { background: #f8faf8; }
+
+.fm-floor-ground .fm-floor-badge {
+  background: #f0fdf4;
+  color: #16a34a;
+  border-color: #bbf7d0;
+}
+
+/* ── Floor badge ─────────────────────────── */
+.fm-floor-badge {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid #c7d2fe;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.3px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+/* ── Floor info ──────────────────────────── */
+.fm-floor-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fm-floor-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Decorative windows */
+.fm-floor-windows {
+  display: flex;
+  gap: 4px;
+}
+
+.fm-mini-win {
+  width: 10px;
+  height: 8px;
+  border-radius: 2px;
+  background: #e0e7ff;
+  border: 1px solid #c7d2fe;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+/* ── Floor right ─────────────────────────── */
+.fm-floor-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fm-floor-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 0.15rem 0.55rem;
+}
+
+.fm-chevron {
+  width: 14px;
+  height: 14px;
+  color: #94a3b8;
+  transition: color 0.15s, transform 0.15s;
+}
+
+/* ── Foundation slab ─────────────────────── */
+.fm-foundation {
+  margin: 0;
+  height: 10px;
+  background: #334155;
+  border-radius: 0 0 6px 6px;
+}
+
+
+/* ══════════════════════════════════════════
+   ROOM PLAN VIEW  — looks like a floor plan
+══════════════════════════════════════════ */
+
+.fm-room-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── Side labels ────────────────────────── */
+.fm-side-label {
+  display: flex;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+}
+
+.fm-side-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ── Scrollable plan ────────────────────── */
+.fm-plan-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe transparent;
+  /* Thin outer wall line wrapping the floor plan */
+  border: 2px solid #cbd5e1;
+  border-radius: 4px;
+  background: #f1f5f9;
+  padding: 12px;
+}
+
+.fm-plan-scroll::-webkit-scrollbar       { height: 4px; }
+.fm-plan-scroll::-webkit-scrollbar-track { background: transparent; }
+.fm-plan-scroll::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 3px; }
+
+/* ── Room rows ──────────────────────────── */
+.fm-rooms-row {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: max-content;
+}
+
+/* Door notch orientation */
+.fm-rooms-top    .fm-room { flex-direction: column;         justify-content: flex-start; }
+.fm-rooms-bottom .fm-room { flex-direction: column-reverse; justify-content: flex-start; }
+
+/* ── Individual room — architectural floor plan look ── */
+.fm-room {
+  width: 120px;
+  height: 185px;
+  /* 3px border = wall thickness */
+  border: 3px solid;
+  border-radius: 2px;      /* sharp corners like real rooms */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  transition: transform 0.15s, box-shadow 0.15s;
+  cursor: default;
+  position: relative;
+  padding: 0.4rem 0.5rem;
+}
+
+.fm-room-clickable { cursor: pointer; }
+
+.fm-room-clickable:hover {
+  transform: translateY(-4px);
+  z-index: 1;
+}
+
+.fm-room-vacant.fm-room-clickable:hover   { box-shadow: 0 10px 28px rgba(148,163,184,0.45); }
+.fm-room-partial.fm-room-clickable:hover  { box-shadow: 0 10px 28px rgba(245,158,11,0.35); border-color: #d97706; }
+.fm-room-occupied.fm-room-clickable:hover { box-shadow: 0 10px 28px rgba(34,197,94,0.35);  border-color: #16a34a; }
+
+/* ── Room status colors ─────────────────
+   Vacant  → gray/white  (empty beds available)
+   Partial → amber       (some tenants in)
+   Occupied → GREEN      (all beds rented = good for owner!)
+─────────────────────────────────────── */
+.fm-room-vacant {
+  background: #fff;
+  border-color: #94a3b8;
+  color: #475569;
+}
+
+.fm-room-partial {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.fm-room-occupied {
+  background: #f0fdf4;
+  border-color: #22c55e;
+  color: #15803d;
+}
+
+.fm-room-unknown {
+  background: #fff;
+  border-color: #94a3b8;
+  color: #475569;
+}
+
+/* Transparent placeholder */
+.fm-room-placeholder {
+  background: transparent !important;
+  border-color: transparent !important;
+  pointer-events: none;
+  box-shadow: none !important;
+}
+
+/* ── Door opening ─────────────────────── */
+.fm-room-door {
+  width: 36px;
+  height: 8px;
+  flex-shrink: 0;
+  align-self: center;
+  border-radius: 1px;
+  position: relative;
+}
+
+/* Door frame lines on either side of the opening */
+.fm-room-door::before,
+.fm-room-door::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 100%;
+  border-radius: 1px;
+}
+
+.fm-room-door::before { left: 0; }
+.fm-room-door::after  { right: 0; }
+
+.fm-room-vacant   .fm-room-door { background: transparent; }
+.fm-room-partial  .fm-room-door { background: transparent; }
+.fm-room-occupied .fm-room-door { background: transparent; }
+.fm-room-unknown  .fm-room-door { background: transparent; }
+
+.fm-room-vacant   .fm-room-door::before,
+.fm-room-vacant   .fm-room-door::after  { background: #94a3b8; }
+
+.fm-room-partial  .fm-room-door::before,
+.fm-room-partial  .fm-room-door::after  { background: #f59e0b; }
+
+.fm-room-occupied .fm-room-door::before,
+.fm-room-occupied .fm-room-door::after  { background: #22c55e; }
+
+.fm-room-unknown  .fm-room-door::before,
+.fm-room-unknown  .fm-room-door::after  { background: #94a3b8; }
+
+/* ── Room text ──────────────────────────── */
+.fm-room-num {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  text-align: center;
+}
+
+.fm-room-badge {
+  font-size: 0.6rem;
+  font-weight: 600;
+  opacity: 0.75;
+  text-align: center;
+  letter-spacing: 0.2px;
+}
+
+/* ── Mini beds inside room ──────────────
+   Each bed is a horizontal rectangle
+   (twin bed from top-down view)
+─────────────────────────────────────── */
+.fm-room-beds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  padding: 0.2rem 0;
+  flex: 1;
+  align-content: center;
+}
+
+.fm-room-no-beds {
+  font-size: 0.62rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.fm-mini-bed {
+  /* Wide landscape rectangle = bed from above */
+  width: 32px;
+  height: 15px;
+  border-radius: 2px;
+  border: 1.5px solid;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* Headboard strip at left end of bed */
+.fm-mini-bed::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  border-radius: 1px 0 0 1px;
+}
+
+/* Paid / occupied */
+.fm-mini-bed-paid {
+  background: #dcfce7;
+  border-color: #4ade80;
+}
+.fm-mini-bed-paid::before { background: #16a34a; }
+
+/* Overdue / occupied */
+.fm-mini-bed-overdue {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+.fm-mini-bed-overdue::before { background: #dc2626; }
+
+/* Vacant */
+.fm-mini-bed-empty {
+  background: transparent;
+  border-color: #94a3b8;
+}
+.fm-mini-bed-empty::before { background: #cbd5e1; }
+
+.fm-mini-bed-tick {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  margin-left: 4px;
+  color: #15803d;
+}
+
+.fm-mini-bed-overdue .fm-mini-bed-tick { color: #b91c1c; }
+
+/* ── Corridor strip ─────────────────────
+   Looks like an actual hallway
+─────────────────────────────────────── */
+.fm-corridor {
+  display: flex;
+  align-items: center;
+  min-width: max-content;
+  height: 36px;
+  background: #e2e8f0;
+  border-top: 2px solid #94a3b8;
+  border-bottom: 2px solid #94a3b8;
+  gap: 0.75rem;
+  padding: 0 8px;
+  margin: 0;
+}
+
+.fm-corridor-line {
+  flex: 1;
+  height: 1.5px;
+  background: repeating-linear-gradient(
+    90deg,
+    #94a3b8 0px, #94a3b8 6px,
+    transparent 6px, transparent 12px
+  );
+  min-width: 60px;
+}
+
+.fm-corridor-label {
+  flex-shrink: 0;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ── Legend ─────────────────────────────── */
+.fm-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.75rem 0.5rem 0;
+}
+
+.fm-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.fm-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.fm-legend-paid     { background: #dcfce7; border: 2px solid #4ade80; }
+.fm-legend-overdue  { background: #fee2e2; border: 2px solid #f87171; }
+.fm-legend-vacant   { background: transparent; border: 2px solid #94a3b8; }
+
+.fm-legend-hint {
+  margin-left: auto;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+/* ── Mobile adjustments ─────────────────── */
+@media (max-width: 540px) {
+  .fm-fullscreen { border-radius: 0; }
+  .fm-body       { padding: 0.9rem; }
+
+  .fm-floor-row   { height: 60px; padding: 0 1rem; }
+  .fm-floor-badge { width: 36px; height: 36px; font-size: 0.68rem; }
+  .fm-floor-windows { display: none; }
+  .fm-floor-count   { display: none; }
+
+  .fm-room  { width: 100px; height: 160px; }
+  .fm-mini-bed { width: 26px; height: 12px; }
+}

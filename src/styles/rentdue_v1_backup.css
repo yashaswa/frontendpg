@@ -1,0 +1,275 @@
+/* ══════════════════════════════════
+   RENT DUE CARD
+══════════════════════════════════ */
+
+.rd-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+/* ── Header ──────────────────────── */
+.rd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.1rem 0.75rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.rd-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.rd-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.1px;
+}
+
+/* Count shown inline next to title, e.g. "Rent Due  24" */
+.rd-count {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.rd-view-all {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #94a3b8;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s;
+}
+
+.rd-view-all:hover { color: #6366f1; }
+
+/* ── List container ──────────────── */
+.rd-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.rd-list-scroll {
+  max-height: 460px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #e2e8f0 transparent;
+}
+
+.rd-list-scroll::-webkit-scrollbar       { width: 4px; }
+.rd-list-scroll::-webkit-scrollbar-track { background: transparent; }
+.rd-list-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+
+/* ── Row ─────────────────────────── */
+.rd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid #f8fafc;
+  transition: background 0.1s;
+}
+
+.rd-row:last-of-type { border-bottom: none; }
+.rd-row:hover { background: #fafafa; }
+
+/* ── Left side ───────────────────── */
+.rd-row-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rd-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.rd-room-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #a78bfa;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+  transition: color 0.15s;
+  text-align: left;
+}
+
+.rd-room-chip svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+.rd-room-chip:hover { color: #7c3aed; }
+.rd-room-chip:hover svg { transform: translateX(2px); }
+
+/* Rent amount — pink/salmon like the reference design */
+.rd-rent {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #f43f5e;
+  margin-top: 4px;
+}
+
+/* ── Right side ──────────────────── */
+.rd-row-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Due date, e.g. "12 Jan, 2024" */
+.rd-date {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+/* ── Due badge (days remaining / overdue) ── */
+.rd-due-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+/* Upcoming — orange */
+.rd-due-badge--soon {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+/* Not urgent yet — neutral gray */
+.rd-due-badge--ok {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+/* Overdue — red */
+.rd-due-badge--overdue {
+  background: #fff1f2;
+  color: #dc2626;
+}
+
+/* ── Mark Paid button — lavender pill ── */
+.rd-paid-btn {
+  padding: 0.38rem 0.9rem;
+  border: none;
+  border-radius: 10px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 82px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.rd-paid-btn:hover:not(:disabled) { background: #ddd6fe; }
+.rd-paid-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* Spinner inside Mark Paid button */
+.rd-btn-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(109, 40, 217, 0.25);
+  border-top-color: #6d28d9;
+  border-radius: 50%;
+  animation: rd-spin 0.65s linear infinite;
+}
+
+@keyframes rd-spin { to { transform: rotate(360deg); } }
+
+/* ── View more ───────────────────── */
+.rd-view-more {
+  display: block;
+  width: 100%;
+  padding: 0.65rem;
+  border: none;
+  border-top: 1px solid #f1f5f9;
+  background: #fafafa;
+  color: #6366f1;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.rd-view-more:hover { background: #f1f5f9; }
+
+/* ── Loading ─────────────────────── */
+.rd-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+.rd-loading-spinner {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid #e2e8f0;
+  border-top-color: #6366f1;
+  border-radius: 50%;
+  animation: rd-spin 0.65s linear infinite;
+}
+
+/* ── Empty ───────────────────────── */
+.rd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.rd-empty svg { width: 28px; height: 28px; color: #cbd5e1; }
+
+/* ── Mobile ──────────────────────── */
+@media (max-width: 480px) {
+  .rd-name    { max-width: 130px; }
+  .rd-paid-btn { min-width: 72px; padding: 0.38rem 0.65rem; }
+}
+
+/* Row is clickable */
+.rd-row { cursor: pointer; }

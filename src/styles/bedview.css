@@ -1,0 +1,530 @@
+.bv-root {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+}
+
+/* ══════════════════════════════════
+   ROOM BLUEPRINT
+══════════════════════════════════ */
+
+.bv-room-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.bv-room {
+  position: relative;
+  min-height: 280px;
+  background: #f8fafc;
+  border: 3px solid #94a3b8;
+  border-bottom: none;          /* open side = door wall */
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.5rem 1.5rem;
+}
+
+/* Room number tag */
+.bv-room-label {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* ── Door strip (bottom of room) ── */
+.bv-door-strip {
+  display: flex;
+  align-items: flex-end;
+  height: 14px;
+}
+
+.bv-wall-seg {
+  flex: 1;
+  height: 3px;
+  background: #94a3b8;
+}
+
+/* left wall segment gets a bottom-left corner radius */
+.bv-wall-seg:first-child { border-radius: 0 0 0 10px; }
+.bv-wall-seg:last-child  { border-radius: 0 0 10px 0; }
+
+.bv-door-gap {
+  width: 56px;             /* door opening width */
+  flex-shrink: 0;
+  height: 100%;
+  background: transparent;
+}
+
+/* ══════════════════════════════════
+   BEDS INSIDE THE ROOM
+══════════════════════════════════ */
+
+.bv-beds-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* ── Individual bed (portrait, top-down view) ── */
+.bv-bed {
+  width: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+/* ── Paid (occupied + not overdue) ── */
+.bv-bed-paid {
+  cursor: pointer;
+  border-color: #4ade80;
+}
+.bv-bed-paid:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+}
+.bv-bed-paid .bv-bed-headboard { background: #16a34a; }
+.bv-bed-paid .bv-bed-mattress  { background: #dcfce7; }
+.bv-bed-paid .bv-bed-pillow    { background: #bbf7d0; border: 1.5px solid #4ade80; }
+.bv-bed-paid .bv-bed-label     { background: #dcfce7; color: #15803d; }
+
+/* ── Overdue (occupied + rent past due) ── */
+.bv-bed-overdue {
+  cursor: pointer;
+  border-color: #f87171;
+}
+.bv-bed-overdue:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22);
+}
+.bv-bed-overdue .bv-bed-headboard { background: #dc2626; }
+.bv-bed-overdue .bv-bed-mattress  { background: #fee2e2; }
+.bv-bed-overdue .bv-bed-pillow    { background: #fecaca; border: 1.5px solid #f87171; }
+.bv-bed-overdue .bv-bed-label     { background: #fee2e2; color: #b91c1c; }
+
+/* ── Vacant ── */
+.bv-bed-vacant {
+  border-color: #cbd5e1;
+}
+.bv-bed-vacant .bv-bed-headboard { background: #94a3b8; }
+.bv-bed-vacant .bv-bed-mattress  { background: #f1f5f9; }
+.bv-bed-vacant .bv-bed-pillow    { background: #e2e8f0; border: 1.5px solid #cbd5e1; }
+.bv-bed-vacant .bv-bed-label     { background: #f1f5f9; color: #64748b; }
+
+/* Headboard strip at top */
+.bv-bed-headboard {
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Mattress area */
+.bv-bed-mattress {
+  flex: 1;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  position: relative;
+}
+
+/* Pillow */
+.bv-bed-pillow {
+  width: 60%;
+  height: 20px;
+  border-radius: 4px;
+}
+
+/* Tick circle (paid) */
+.bv-bed-tick {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bv-bed-overdue .bv-bed-tick { background: #dc2626; }
+.bv-bed-tick svg { width: 13px; height: 13px; }
+
+/* Bed label (number) below the mattress */
+.bv-bed-label {
+  display: block;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding: 5px 4px;
+}
+
+/* Tenant info */
+.bv-bed-tenant-name {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  max-width: 108px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #15803d;
+}
+.bv-bed-overdue .bv-bed-tenant-name { color: #b91c1c; }
+
+.bv-bed-tenant-rent {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  color: #166534;
+}
+.bv-bed-overdue .bv-bed-tenant-rent { color: #991b1b; }
+
+.bv-bed-tenant-due {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-align: center;
+  color: #3b82f6;
+}
+.bv-bed-overdue .bv-bed-tenant-due { color: #dc2626; font-weight: 700; }
+
+/* "View" button on occupied beds */
+.bv-bed-view-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 5px 4px;
+  border: none;
+  border-top: 1.5px solid #86efac;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  border-radius: 0 0 8px 8px;
+}
+.bv-bed-overdue .bv-bed-view-btn {
+  border-top-color: #fca5a5;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.bv-bed-view-btn svg { width: 11px; height: 11px; flex-shrink: 0; }
+.bv-bed-paid    .bv-bed-view-btn:hover { background: #bbf7d0; color: #166534; }
+.bv-bed-overdue .bv-bed-view-btn:hover { background: #fecaca; color: #991b1b; }
+
+/* Container for Add + Remove buttons on empty beds */
+.bv-bed-empty-actions {
+  display: flex;
+  border-top: 1.5px solid #c7d2fe;
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+}
+
+/* "+ Add" button on empty beds */
+.bv-bed-add-tenant {
+  flex: 1;
+  display: block;
+  padding: 5px 4px;
+  border: none;
+  border-right: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  border-radius: 0;
+}
+
+.bv-bed-add-tenant:hover:not(:disabled) {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.bv-bed-add-tenant:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Remove bed button on empty beds */
+.bv-bed-remove-btn {
+  width: 30px;
+  flex-shrink: 0;
+  padding: 5px 4px;
+  border: none;
+  background: #fff1f2;
+  color: #ef4444;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  border-radius: 0;
+}
+
+.bv-bed-remove-btn svg {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.bv-bed-remove-btn:hover:not(:disabled) { background: #fee2e2; }
+.bv-bed-remove-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ══════════════════════════════════
+   EMPTY ROOM CENTER ADD
+══════════════════════════════════ */
+
+.bv-center-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: 2px dashed #c7d2fe;
+  border-radius: 14px;
+  padding: 2rem 2.5rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  color: #818cf8;
+}
+
+.bv-center-add:hover {
+  background: #eef2ff;
+  border-color: #818cf8;
+}
+
+.bv-center-plus {
+  font-size: 2.5rem;
+  line-height: 1;
+  font-weight: 300;
+  color: #818cf8;
+}
+
+.bv-center-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #6366f1;
+}
+
+/* ══════════════════════════════════
+   ADD BED BUTTON (below room)
+══════════════════════════════════ */
+
+.bv-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid #c7d2fe;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.bv-add-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.bv-add-btn:hover {
+  background: #e0e7ff;
+  border-color: #818cf8;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.15);
+}
+
+/* ══════════════════════════════════
+   ADD BED FORM
+══════════════════════════════════ */
+
+.bv-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: #f8fafc;
+  border: 1.5px solid #c7d2fe;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+
+.bv-form-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.bv-form-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bv-form-input {
+  width: 90px;
+  padding: 0.45rem 0.6rem;
+  border: 1.5px solid #c7d2fe;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0f172a;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.bv-form-input:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15);
+}
+
+.bv-form-input:disabled { opacity: 0.6; }
+
+.bv-form-save {
+  padding: 0.45rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: #4f46e5;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.bv-form-save:hover:not(:disabled) { background: #4338ca; }
+.bv-form-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.bv-form-cancel {
+  padding: 0.45rem 0.75rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.bv-form-cancel:hover:not(:disabled) { background: #f1f5f9; color: #0f172a; }
+.bv-form-cancel:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.bv-form-error {
+  font-size: 0.78rem;
+  color: #dc2626;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* ══════════════════════════════════
+   BED SKELETON / SHIMMER
+══════════════════════════════════ */
+
+@keyframes bv-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.bv-skel-part {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: bv-shimmer 1.5s ease-in-out infinite;
+  animation-delay: var(--skel-delay, 0s);
+  border-radius: 3px;
+}
+
+.bv-bed-skeleton {
+  width: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #e2e8f0;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+.bv-skel-head {
+  height: 18px;
+  border-radius: 0;
+}
+
+.bv-skel-mattress-bg {
+  min-height: 110px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 8px;
+}
+
+.bv-skel-name { width: 72%; height: 10px; }
+.bv-skel-rent { width: 54%; height: 9px;  }
+.bv-skel-due  { width: 44%; height: 8px;  }
+
+.bv-skel-foot {
+  height: 28px;
+  border-radius: 0;
+}
+
+@media (max-width: 540px) {
+  .bv-bed-skeleton { width: 110px; }
+}
+
+/* ── Save spinner ── */
+.bv-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: bv-spin 0.65s linear infinite;
+}
+
+@keyframes bv-spin { to { transform: rotate(360deg); } }
+
+/* ── Mobile ── */
+@media (max-width: 540px) {
+  .bv-bed { width: 110px; }
+  .bv-room { padding: 2rem 1rem 1rem; }
+}
