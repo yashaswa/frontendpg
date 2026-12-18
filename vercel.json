@@ -4,6 +4,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://backendpgna.vercel.app/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
